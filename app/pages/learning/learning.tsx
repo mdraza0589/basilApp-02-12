@@ -169,10 +169,14 @@ export default function Learning() {
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-        <Ionicons name="arrow-back" size={20} color="#fff" />
-      </TouchableOpacity>
-      <Text style={styles.pageTitle}>Learning</Text>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+          <Ionicons name="arrow-back" size={20} color="#fff" />
+        </TouchableOpacity>
+        <Text style={styles.pageTitle}>Learning</Text>
+        <View></View>
+      </View>
 
       {videos.length > 0 && (
         <>

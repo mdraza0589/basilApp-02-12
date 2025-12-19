@@ -117,6 +117,22 @@ export default function Calculator() {
             onChangeText={setLots}
             placeholderTextColor="#bbb"
           />
+          <TextInput
+            placeholder="Enter Lots (Example 0.001)"
+            style={styles.input}
+            keyboardType="numeric"
+            value={lots}
+            onChangeText={setLots}
+            placeholderTextColor="#bbb"
+          />
+          <TextInput
+            placeholder="Enter Lots (Example 0.001)"
+            style={styles.input}
+            keyboardType="numeric"
+            value={lots}
+            onChangeText={setLots}
+            placeholderTextColor="#bbb"
+          />
           <TouchableOpacity style={styles.calculateBtn} onPress={calculate}>
             <Text style={styles.calculateText}>Calculate</Text>
           </TouchableOpacity>

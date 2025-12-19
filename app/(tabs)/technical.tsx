@@ -17,6 +17,7 @@ import { Picker } from '@react-native-picker/picker';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import MainHeader from '../component/Header';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Chatbot from '../component/Chatbot';
 
 interface StockSymbol {
   symbol: string;
@@ -551,19 +552,19 @@ const AdvancedStockAnalysisScreen = () => {
   return (
     <View style={styles.mainContainer}>
       <StatusBar barStyle="dark-content" />
+      <View style={{ position: 'absolute', bottom: 60, right: 10 }} >
+        <Chatbot />
+      </View>
       <SafeAreaView style={{ flex: 1 }}>
+        <MainHeader />
         <ScrollView
           style={styles.scrollView}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={true}
         >
+          <Text style={styles.title}>Technical</Text>
           <View style={styles.container}>
 
-            <MainHeader />
-
-            <Text style={styles.title}>Technical</Text>
-
-            {/* Stock Selector */}
             <View style={styles.selectorContainer}>
               <Text style={styles.selectorLabel}>Select a Stock to Analyze:</Text>
               <View style={styles.pickerContainer}>
@@ -653,6 +654,7 @@ const styles = StyleSheet.create({
   mainContainer: {
     flex: 1,
     backgroundColor: '#fffbf5',
+    paddingHorizontal: 16,
   },
   scrollView: {
     flex: 1,
@@ -663,15 +665,18 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fffbf5',
-    paddingHorizontal: 16,
     marginBottom: 100,
   },
   title: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#123530',
-    marginVertical: 14,
+    marginHorizontal: 0,
+    marginVertical: 10,
+    marginBottom: 16,
+    fontSize: 24,
+    fontWeight: "700",
+    color: "#123530",
   },
+
+
   selectorContainer: {
     backgroundColor: '#ffffff',
     padding: 16,

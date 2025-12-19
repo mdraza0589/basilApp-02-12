@@ -562,14 +562,20 @@ export default function FundamentalScreen() {
   return (
     <View style={[styles.container]}>
       <StatusBar barStyle="dark-content" />
+
+      <View style={{ position: 'absolute', bottom: 60, right: 10 }}>
+        <Chatbot />
+      </View>
+
       <SafeAreaView >
+        <MainHeader />
+
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          <MainHeader />
 
-          <Text style={[styles.title,]}>Fundamental</Text>
+          <Text style={[styles.title]}>Fundamental</Text>
 
           {/* Search Section */}
           <View style={styles.searchSection}>
@@ -702,9 +708,7 @@ export default function FundamentalScreen() {
           <View style={{ height: 120 }} />
         </ScrollView>
 
-        <View style={{ position: 'absolute', bottom: 60, right: 10 }}>
-          <Chatbot />
-        </View>
+
 
         <Modal
           visible={showSearchModal}
@@ -775,6 +779,9 @@ const styles = StyleSheet.create({
     marginHorizontal: 0,
     marginVertical: 10,
     marginBottom: 16,
+    fontSize: 24,
+    fontWeight: "700",
+    color: "#123530",
   },
   content: {
     flex: 1,

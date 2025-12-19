@@ -188,9 +188,9 @@ export default function UpcomingEventsScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
+        <Text style={styles.headerTitle}>Upcoming Events</Text>
         <View style={{ width: 35 }} />
       </View>
-      <Text style={styles.headerTitle}>Upcoming Events</Text>
 
       {/* Tabs */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsWrapper} contentContainerStyle={{ paddingHorizontal: 4 }}>
@@ -201,13 +201,13 @@ export default function UpcomingEventsScreen() {
         ))}
       </ScrollView>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.actionTabsWrapper} contentContainerStyle={{ paddingHorizontal: 4 }}>
-          {actionTabs.map((action) => (
-            <TouchableOpacity key={action} style={[styles.actionTab, actionFilter === action && styles.activeActionTab]} onPress={() => setActionFilter(action)}>
-              <Text style={[styles.actionTabText, actionFilter === action && styles.activeActionTabText]}>{action}</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.actionTabsWrapper} contentContainerStyle={{ paddingHorizontal: 4 }}>
+        {actionTabs.map((action) => (
+          <TouchableOpacity key={action} style={[styles.actionTab, actionFilter === action && styles.activeActionTab]} onPress={() => setActionFilter(action)}>
+            <Text style={[styles.actionTabText, actionFilter === action && styles.activeActionTabText]}>{action}</Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
 
       {/* Event List */}
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>

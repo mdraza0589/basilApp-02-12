@@ -15,16 +15,19 @@ const api = axios.create({
 
 // Request interceptor for auth token
 api.interceptors.request.use(async (config) => {
-  try {
-    const token = await AsyncStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-  } catch (error) {
-    console.error('Error getting token:', error);
+  let token = await AsyncStorage.getItem("token");
+
+  if (token) {
+    token = token.replace(/"/g, "").trim();
+
+    config.headers.set("Authorization", `Bearer ${token}`);
+    config.headers.set("Accept", "application/json");
   }
+
   return config;
 });
+
+
 
 // Response interceptor for detailed error logging
 api.interceptors.response.use(
@@ -156,13 +159,11 @@ export const addStockToWatchlist = async (watchlistId: number, symbol: string) =
 
     // Update the watchlist
     const response = await api.put(`/watchlists/${watchlistId}`, updateData);
-    console.log('Stock added successfully:', response.data);
 
     return response.data;
   } catch (error: any) {
     console.error('Failed to add stock to watchlist:', error);
 
-    // If PUT doesn't work, try POST to a specific endpoint
     if (error.response?.status === 405) {
       try {
         console.log('Trying alternative endpoint...');

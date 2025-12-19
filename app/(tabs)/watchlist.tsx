@@ -331,9 +331,9 @@ const WatchlistScreen = () => {
       {/* Header */}
 
       <MainHeader />
+      <Text style={styles.title}>My Watchlist</Text>
 
       <View style={styles.titleContainer}>
-        <Text style={styles.title}>My Watchlist</Text>
         <TouchableOpacity
           style={styles.addWatchlistButton}
           onPress={() => {
@@ -540,6 +540,9 @@ const styles = StyleSheet.create({
     paddingBottom: 5,
   },
   title: {
+    marginHorizontal: 0,
+    marginVertical: 10,
+    marginBottom: 16,
     fontSize: 24,
     fontWeight: "700",
     color: "#123530",

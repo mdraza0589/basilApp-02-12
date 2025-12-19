@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react'; // Import useCallback
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -12,23 +12,33 @@ import {
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import api from '@/services/_api';
-import { useRouter, useFocusEffect } from 'expo-router'; // Import useFocusEffect
+import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import IndexChart from '@/components/dashboard/IndexChart';
 import Chatbot from '../component/Chatbot';
 import MarketMovers from '@/components/dashboard/marketMovers';
 import DailyTrades from '@/components/dashboard/dailyTrades';
 import MainHeader from '../component/Header';
+import { getProfiles } from '@/services/_api'; // Make sure to import getProfiles
+
+// ADD THIS INTERFACE
+interface Profile {
+  id?: number;
+  user_id: number;
+  profile_image?: string;
+  phone?: string;
+  email?: string;
+  username?: string;
+}
 
 // CHANGE THIS TO YOUR ACTUAL DOMAIN
-const STORAGE_URL = "https://basilstar.com/storage/";
+const STORAGE_URL = "https://basilstar.com/public/";
 
 export default function DashboardScreen() {
   const router = useRouter();
   const [userName, setUserName] = useState<string>('');
-  const [profileImage, setProfileImage] = useState<string | null>(null); // State for image
+  const [profileImage, setProfileImage] = useState<string | null>(null);
 
-  // Load logged-in user from AsyncStorage
   const loadUser = async () => {
     try {
       const user = await AsyncStorage.getItem('user');
@@ -38,26 +48,54 @@ export default function DashboardScreen() {
         // 1. Set Name
         setUserName(parsedUser.name || parsedUser.username || 'User');
 
-        // 2. Set Image
-        // Check for 'avatar' (local save) or 'profile_image' (API response)
-        const imagePath = parsedUser.avatar || parsedUser.profile_image;
+        // 2. ALWAYS FETCH FRESH PROFILE DATA FROM API
+        // This ensures we get the latest image
+        try {
+          // Fetch fresh profile data from API
+          const profileResponse = await getProfiles();
+          const profileList = Array.isArray(profileResponse?.data)
+            ? profileResponse.data
+            : Array.isArray(profileResponse)
+              ? profileResponse
+              : [];
 
-        if (imagePath) {
-          // If it's a local file (file://) or a full http URL, use it as is
-          if (imagePath.startsWith('file') || imagePath.startsWith('http')) {
-            setProfileImage(imagePath);
+          const userId = parsedUser.id;
+          const matchedProfile = profileList.find((p: Profile) => p.user_id === userId);
+
+          if (matchedProfile?.profile_image) {
+            // Use the fresh image from API
+            const finalImage = `${STORAGE_URL}${matchedProfile.profile_image}`;
+            console.log("Fresh Profile Image from API:", finalImage);
+            setProfileImage(finalImage);
+            return; // Exit early since we got fresh data
+          }
+        } catch (error) {
+          console.error("Error fetching fresh profile:", error);
+        }
+
+        // 3. Fallback to local storage if API fails
+        let finalImage = null;
+        if (parsedUser.avatar) {
+          // If avatar exists and is a full URL or file path
+          if (parsedUser.avatar.startsWith("http") || parsedUser.avatar.startsWith("file://")) {
+            finalImage = parsedUser.avatar;
+            console.log("Using avatar from local storage:", finalImage);
           } else {
-            // If it's a relative path from Laravel, prepend the storage URL
-            setProfileImage(`${STORAGE_URL}${imagePath}`);
+            finalImage = `${STORAGE_URL}${parsedUser.avatar}`;
           }
         }
+
+        // Set the image or use default
+        setProfileImage(finalImage || "https://cdn.pixabay.com/photo/2017/07/18/23/23/user-2517430_1280.png");
+
       }
     } catch (error) {
       console.error('Error loading user:', error);
+      setProfileImage("https://cdn.pixabay.com/photo/2017/07/18/23/23/user-2517430_1280.png");
     }
   };
 
-  // useFocusEffect runs every time the screen comes into focus
+
   useFocusEffect(
     useCallback(() => {
       loadUser();
@@ -128,9 +166,9 @@ export default function DashboardScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
+      <MainHeader />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 60 + (insets.bottom || 0) + 24 }}>
         {/* Header */}
-        <MainHeader />
 
         {/* Welcome Section */}
         <View style={styles.welcomeBox}>
@@ -141,7 +179,9 @@ export default function DashboardScreen() {
           <TouchableOpacity onPress={() => router.push("/pages/profile/userProfile")}>
             <Image
               source={{
-                uri: profileImage || "https://i.pravatar.cc/150?img=12"
+                uri:
+                  profileImage ||
+                  "https://cdn.pixabay.com/photo/2017/07/18/23/23/user-2517430_1280.png",
               }}
               style={styles.profileImage}
             />
@@ -166,7 +206,6 @@ export default function DashboardScreen() {
             </TouchableOpacity>
           ))}
         </View>
-
 
         {/* Indices Section */}
         <View style={styles.sectionHeader}>

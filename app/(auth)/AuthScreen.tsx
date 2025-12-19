@@ -1,6 +1,6 @@
 // app/(auth)/AuthScreen.tsx
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -11,12 +11,16 @@ import {
   Platform,
   ScrollView,
   Alert,
+  Dimensions,
 } from "react-native";
+import { BackHandler } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import Theme from "../../constants/theme";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { loginUser, registerUser } from "../../services/_authService";
+
+const { height: screenHeight } = Dimensions.get('window');
 
 export default function AuthScreen() {
   const router = useRouter();
@@ -27,12 +31,37 @@ export default function AuthScreen() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
+  // Validate email format
+  const validateEmailFormat = (email: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
+  // Handle phone number input - restrict to 10 digits
+  const handlePhoneChange = (text: string) => {
+    // Remove non-digit characters
+    const numericText = text.replace(/\D/g, '');
+
+    // Limit to 10 digits
+    if (numericText.length <= 10) {
+      setPhone(numericText);
+
+      // Clear error if format is correct
+      if (errors.phone && /^\d{10}$/.test(numericText)) {
+        const newErrors = { ...errors };
+        delete newErrors.phone;
+        setErrors(newErrors);
+      }
+    }
+  };
 
   const validateLogin = () => {
     const newErrors: { [key: string]: string } = {};
     if (!email.trim()) newErrors.email = "*required";
-    else if (!/\S+@\S+\.\S+/.test(email)) newErrors.email = "*invalid email";
+    else if (!validateEmailFormat(email)) newErrors.email = "*invalid email format (must contain @)";
     if (!password) newErrors.password = "*required";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -42,10 +71,10 @@ export default function AuthScreen() {
     const newErrors: { [key: string]: string } = {};
     if (!name.trim()) newErrors.name = "*required";
     if (!email.trim()) newErrors.email = "*required";
-    else if (!/\S+@\S+\.\S+/.test(email)) newErrors.email = "*invalid email";
+    else if (!validateEmailFormat(email)) newErrors.email = "*invalid email format (must contain @)";
 
     if (!phone.trim()) newErrors.phone = "*required";
-    else if (!/^\d{10}$/.test(phone)) newErrors.phone = "*invalid phone";
+    else if (!/^\d{10}$/.test(phone)) newErrors.phone = "*must be 10 digits";
 
     if (!password) newErrors.password = "*required";
     else if (password.length < 8) newErrors.password = "*min 8 chars";
@@ -72,9 +101,26 @@ export default function AuthScreen() {
       } else if (error.response) {
         message = error.response.data?.message || "Server error.";
       }
-      Alert.alert("Login Failed", message);
+      Alert.alert("Login Failed", `Check email and password. \n${message}`);
     }
   };
+
+
+  
+  useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        if (activeTab === "login" || activeTab === "register") {
+          BackHandler.exitApp();
+          return true;
+        }
+        return false;
+      }
+    );
+
+    return () => backHandler.remove();
+  }, [activeTab]);
 
   const handleRegister = async () => {
     if (!validateRegister()) return;
@@ -114,13 +160,14 @@ export default function AuthScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={Platform.OS === "ios" ? 60 : 0}
     >
       <ScrollView
-        contentContainerStyle={{ paddingBottom: 80 }}
+        contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
       >
         <View style={styles.headerContainer}>
           <Text style={styles.getStarted}>Basilstar</Text>
@@ -207,50 +254,52 @@ export default function AuthScreen() {
                 <Text style={styles.label}>Phone</Text>
                 {renderError("phone")}
               </View>
-              <TextInput
-                style={[styles.input, errors.phone && { borderColor: "red" }]}
-                placeholder="Enter your phone number"
-                placeholderTextColor={Theme.Colors.light.icon}
-                keyboardType="phone-pad"
-                value={phone}
-                onChangeText={setPhone}
-              />
+              <View style={[styles.inputContainer, errors.phone && { borderColor: "red" }]}>
+                <TextInput
+                  style={styles.phoneInput}
+                  placeholder="Enter 10-digit phone number"
+                  placeholderTextColor={Theme.Colors.light.icon}
+                  keyboardType="phone-pad"
+                  value={phone}
+                  onChangeText={handlePhoneChange}
+                  maxLength={10}
+                />
+                {phone.length > 0 && (
+                  <Text style={styles.charCount}>
+                    {phone.length}/10
+                  </Text>
+                )}
+              </View>
             </View>
           )}
 
-          {/* PASSWORD */}
+          {/* PASSWORD with show/hide toggle */}
           <View style={styles.inputGroup}>
             <View style={styles.labelRow}>
               <Text style={styles.label}>Password</Text>
               {renderError("password")}
             </View>
-            <TextInput
-              style={[styles.input, errors.password && { borderColor: "red" }]}
-              placeholder="Enter your password"
-              placeholderTextColor={Theme.Colors.light.icon}
-              secureTextEntry
-              value={password}
-              onChangeText={setPassword}
-            />
-          </View>
-
-          {activeTab === "login" && (
-            <View style={styles.extraOptions}>
+            <View style={[styles.passwordContainer, errors.password && { borderColor: "red" }]}>
+              <TextInput
+                style={styles.passwordInput}
+                placeholder="Enter your password"
+                placeholderTextColor={Theme.Colors.light.icon}
+                secureTextEntry={!showPassword}
+                value={password}
+                onChangeText={setPassword}
+              />
               <TouchableOpacity
-                style={styles.checkboxContainer}
-                onPress={() => setRememberMe(!rememberMe)}
+                style={styles.eyeIcon}
+                onPress={() => setShowPassword(!showPassword)}
               >
-                <View
-                  style={[styles.checkbox, rememberMe && styles.checkboxChecked]}
+                <Ionicons
+                  name={showPassword ? "eye-off-outline" : "eye-outline"}
+                  size={20}
+                  color={Theme.Colors.light.icon}
                 />
-                <Text style={styles.rememberMe}>Remember me</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity>
-                <Text style={styles.forgotPassword}>Forgot Password?</Text>
               </TouchableOpacity>
             </View>
-          )}
+          </View>
 
           <TouchableOpacity
             style={styles.button}
@@ -259,27 +308,6 @@ export default function AuthScreen() {
             <Text style={styles.buttonText}>
               {activeTab === "login" ? "Login" : "Register"}
             </Text>
-          </TouchableOpacity>
-
-          <View style={styles.orContainer}>
-            <View style={styles.line} />
-            <Text style={styles.orText}>Or</Text>
-            <View style={styles.line} />
-          </View>
-
-          <TouchableOpacity
-            style={styles.googleButton}
-            onPress={() =>
-              Alert.alert("Google Auth", "Continue with Google pressed")
-            }
-          >
-            <Ionicons
-              name="logo-google"
-              size={20}
-              color="#DB4437"
-              style={{ marginRight: 8 }}
-            />
-            <Text style={styles.googleText}>Continue with Google</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -291,9 +319,20 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Theme.Colors.light.background,
-    paddingHorizontal: 20,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  headerContainer: { marginTop: 30, marginBottom: 20, alignItems: "center" },
+  scrollContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 40,
+    minHeight: screenHeight * 0.8, // Ensures enough space for scrolling
+  },
+  headerContainer: {
+    marginTop: 30,
+    marginBottom: 20,
+    alignItems: "center"
+  },
   getStarted: {
     fontSize: 24,
     fontWeight: "600",
@@ -354,6 +393,45 @@ const styles = StyleSheet.create({
     borderColor: "#00000030",
     borderWidth: 1,
   },
+  // Phone input container with character count
+  inputContainer: {
+    backgroundColor: "#E4E5E73D",
+    borderRadius: 10,
+    borderColor: "#00000030",
+    borderWidth: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 15,
+  },
+  phoneInput: {
+    flex: 1,
+    color: Theme.Colors.light.text,
+    paddingVertical: 12,
+  },
+  charCount: {
+    fontSize: 12,
+    color: Theme.Colors.light.icon,
+    marginLeft: 8,
+  },
+  // Password container with eye icon
+  passwordContainer: {
+    backgroundColor: "#E4E5E73D",
+    borderRadius: 10,
+    borderColor: "#00000030",
+    borderWidth: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 15,
+  },
+  passwordInput: {
+    flex: 1,
+    color: Theme.Colors.light.text,
+    paddingVertical: 12,
+  },
+  eyeIcon: {
+    padding: 4,
+  },
   extraOptions: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -370,7 +448,6 @@ const styles = StyleSheet.create({
   },
   checkboxChecked: { backgroundColor: Theme.Colors.light.tint },
   rememberMe: { fontSize: 14, color: Theme.Colors.light.text },
-  forgotPassword: { fontSize: 14, color: Theme.Colors.light.tint },
 
   button: {
     backgroundColor: Theme.Colors.light.tint,
@@ -407,3 +484,4 @@ const styles = StyleSheet.create({
 
   errorText: { color: "red", fontSize: 12 },
 });
+

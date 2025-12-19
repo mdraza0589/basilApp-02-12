@@ -18,7 +18,17 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { logoutUser } from "@/services/_authService";
-import { getProfiles } from "@/services/_api"; // <-- ADDED
+import { getProfiles } from "@/services/_api";
+
+
+interface Profile {
+  id?: number;
+  user_id: number;
+  profile_image?: string;
+  username?: string;
+  email?: string;
+  phone?: string;
+}
 
 
 export default function UserProfile() {
@@ -33,41 +43,39 @@ export default function UserProfile() {
   const [loading, setLoading] = useState(true);
   const STORAGE_URL = "https://basilstar.com/public/";
 
-  // Load user + fetch real profile from API
   const loadUser = async () => {
     try {
       const userData = await AsyncStorage.getItem("user");
+      const token = await AsyncStorage.getItem("token");
 
-      if (!userData) return;
+      if (!userData || !token) return;
 
       const parsedUser = JSON.parse(userData);
       const userId = parsedUser.id;
 
-      // Set name/email from async
       let updatedUser = {
-        name: parsedUser.name || "User",
-        email: parsedUser.email || "Not Available",
-        profile_image: "https://i.pravatar.cc/150?img=12",
+        name: parsedUser.name,
+        email: parsedUser.email,
+        profile_image: "https://cdn.pixabay.com/photo/2017/07/18/23/23/user-2517430_1280.png",
       };
 
-      // Fetch profiles
       const profileResponse = await getProfiles();
-      const profileList =
-        profileResponse?.profiles ||
-        profileResponse?.data ||
-        profileResponse;
+      const profileList = Array.isArray(profileResponse?.data)
+        ? profileResponse.data
+        : Array.isArray(profileResponse)
+          ? profileResponse
+          : [];
 
-      const matchedProfile = profileList.find(
-        (p: { user_id: number; profile_image?: string }) => p.user_id === userId
-      );
-
+      const matchedProfile = profileList.find((p: Profile) => p.user_id === userId);
 
       if (matchedProfile?.profile_image) {
-        updatedUser.profile_image =
-          STORAGE_URL + matchedProfile.profile_image;
+        updatedUser.profile_image = `${STORAGE_URL}${matchedProfile.profile_image}`;
+      } else {
+        updatedUser.profile_image = "https://cdn.pixabay.com/photo/2017/07/18/23/23/user-2517430_1280.png";
       }
 
       setUser(updatedUser);
+
     } catch (error) {
       console.error("Error fetching profile:", error);
     } finally {
@@ -75,20 +83,37 @@ export default function UserProfile() {
     }
   };
 
+
   useEffect(() => {
     loadUser();
   }, []);
 
-  // Logout handler
   const handleLogout = async () => {
     try {
       await logoutUser(true);
+      await AsyncStorage.multiRemove(["token", "user"]);
       router.replace("/(auth)/AuthScreen");
     } catch (error) {
       console.error("Logout error:", error);
       Alert.alert("Error", "Failed to logout. Please try again.");
     }
   };
+
+  const confirmLogout = () => {
+    Alert.alert(
+      "Confirm Logout",
+      "Are you sure you want to logout?",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Logout",
+          style: "destructive",
+          onPress: handleLogout,
+        },
+      ]
+    );
+  };
+
 
   if (loading) {
     return (
@@ -98,6 +123,8 @@ export default function UserProfile() {
     );
   }
 
+
+
   return (
     <SafeAreaView style={styles.container}>
       <View>
@@ -105,7 +132,15 @@ export default function UserProfile() {
         {/* Header */}
         <View style={styles.header}>
           <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
-            <Image source={{ uri: user.profile_image }} style={styles.avatar} />
+            <Image
+              source={{
+                uri:
+                  user.profile_image ||
+                  "https://cdn.pixabay.com/photo/2017/07/18/23/23/user-2517430_1280.png",
+              }}
+              style={styles.avatar}
+            />
+
             <Text style={styles.name}>{user.name}</Text>
           </View>
 
@@ -137,32 +172,14 @@ export default function UserProfile() {
 
           <TouchableOpacity
             style={[styles.optionRow, { marginTop: 8 }]}
-            onPress={handleLogout}
+            onPress={confirmLogout}
           >
             <MaterialCommunityIcons name="logout" size={20} color="#d9534f" />
             <Text style={[styles.optionText, { color: "#d9534f" }]}>
               Logout
             </Text>
           </TouchableOpacity>
-        </View>
-      </View>
 
-      <View>
-        <View style={styles.divider} />
-
-        <View style={styles.socialRow}>
-          <TouchableOpacity>
-            <Entypo name="instagram" size={22} color="#123530" />
-          </TouchableOpacity>
-          <TouchableOpacity>
-            <Entypo name="linkedin" size={22} color="#123530" />
-          </TouchableOpacity>
-          <TouchableOpacity>
-            <Entypo name="twitter" size={22} color="#123530" />
-          </TouchableOpacity>
-          <TouchableOpacity>
-            <FontAwesome name="facebook-f" size={22} color="#123530" />
-          </TouchableOpacity>
         </View>
       </View>
     </SafeAreaView>
@@ -228,3 +245,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 });
+
+
+

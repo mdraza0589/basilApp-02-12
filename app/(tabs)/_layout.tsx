@@ -3,7 +3,6 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons, MaterialIcons, FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
-
 import { HapticTab } from '@/components/haptic-tab';
 
 export default function TabLayout() {
@@ -61,6 +60,8 @@ export default function TabLayout() {
           zIndex: 20,
         },
       }}
+      // Set initial route to "index" which is the dashboard
+      initialRouteName="index"
     >
       <Tabs.Screen
         name="news"
@@ -100,3 +101,4 @@ export default function TabLayout() {
     </Tabs>
   );
 }
+

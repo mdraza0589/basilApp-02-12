@@ -152,7 +152,7 @@ export default function NewsScreen() {
       ) : (
         <FlatList
           data={news}
-          keyExtractor={(item, index) => item.title} // using title as key
+          keyExtractor={(item, index) => `${item.title}-${index}`}
           renderItem={renderNewsItem}
           contentContainerStyle={{ paddingBottom: 16 }}
           showsVerticalScrollIndicator={false}
@@ -160,6 +160,7 @@ export default function NewsScreen() {
           onEndReachedThreshold={0.5}
           ListFooterComponent={isLoadingMore ? <ActivityIndicator size="small" color="#123530" /> : null}
         />
+
       )}
     </SafeAreaView>
   );
@@ -172,7 +173,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#fffbf5',
   },
   trendingContainer: { marginBottom: 16 },
-  trendingHeader: { ...Theme.Typography.heading },
+  trendingHeader: {
+    marginHorizontal: 0,
+    marginVertical: 10,
+    marginBottom: 16,
+    fontSize: 24,
+    fontWeight: "700",
+    color: "#123530",
+  },
   card: {
     backgroundColor: '#1235300D',
     borderRadius: 12,
@@ -219,3 +227,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 });
+

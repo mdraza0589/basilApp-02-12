@@ -108,9 +108,9 @@ export default function FundamentalScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
+        <Text style={styles.headerTitle}>Fundamental</Text>
         <View style={{ width: 24 }} />
       </View>
-      <Text style={styles.headerTitle}>Fundamental</Text>
 
       {/* Tabs */}
       <ScrollView
@@ -136,7 +136,7 @@ export default function FundamentalScreen() {
       <View
         style={[
           styles.searchContainer,
-          { backgroundColor : '#1235300D' },
+          { backgroundColor: '#1235300D' },
         ]}
       >
         <TextInput
@@ -203,13 +203,16 @@ export default function FundamentalScreen() {
   );
 }
 
+
+
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
+  container: { flex: 1, paddingHorizontal: 16 },
   headerContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderRadius: 10,
+    marginBottom: 8,
   },
   backButton: {
     marginRight: 12,
